@@ -288,18 +288,36 @@
         function showError(m) { errorBar.textContent = m; errorBar.style.display = 'block'; }
         function hideError() { errorBar.style.display = 'none'; }
 
+        // ─── Glasses Input Mode ──────────────────────────────────────────────
+        // The Meta wrist band sends arrow keys for navigation and Enter for select.
+        // We manage focus explicitly so arrow keys always reach the app, not the input.
+        let inputMode = false; // true = typing in search, false = navigating results
+
+        function focusSearch() {
+            inputMode = true;
+            searchInput.focus();
+            searchInput.select();
+        }
+
+        function blurSearch() {
+            inputMode = false;
+            searchInput.blur();
+        }
+
         // ─── Keyboard ────────────────────────────────────────────────────────
         document.addEventListener('keydown', function(e) {
+            // Overlay: Enter to start
             if (overlay.style.display !== 'none') {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     overlay.style.display = 'none';
-                    searchInput.focus();
                     loadYouTubeAPI();
+                    focusSearch();
                 }
                 return;
             }
 
+            // Player view
             if (state.currentView === 'player') {
                 if (e.key === 'Escape' || e.key === 'Backspace') {
                     e.preventDefault(); closePlayer();
@@ -311,24 +329,49 @@
                 return;
             }
 
+            // Results view — handle ALL keys at document level
             switch(e.key) {
-                case 'ArrowDown': e.preventDefault();
+                case 'ArrowDown':
+                    e.preventDefault();
+                    if (inputMode) { blurSearch(); }
                     if (state.focusIndex < state.results.length - 1) { state.focusIndex++; renderResults(); }
                     break;
-                case 'ArrowUp': e.preventDefault();
+                case 'ArrowUp':
+                    e.preventDefault();
+                    if (inputMode) { blurSearch(); }
                     if (state.focusIndex > 0) { state.focusIndex--; renderResults(); }
                     break;
-                case 'Enter': e.preventDefault();
-                    if (state.results.length > 0) openPlayer(state.results[state.focusIndex]);
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    if (!inputMode) { focusSearch(); }
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    if (!inputMode && state.results.length > 0) {
+                        openPlayer(state.results[state.focusIndex]);
+                    }
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    if (inputMode) {
+                        const q = searchInput.value.trim();
+                        if (q) { blurSearch(); searchVideos(q); }
+                    } else if (state.results.length > 0) {
+                        openPlayer(state.results[state.focusIndex]);
+                    }
                     break;
             }
-        });
+        }, { capture: true }); // capture phase so we get keys before the input
 
         // ─── Events ──────────────────────────────────────────────────────────
-        searchBtn.addEventListener('click', () => { const q = searchInput.value.trim(); if (q) searchVideos(q); });
+        searchBtn.addEventListener('click', () => { const q = searchInput.value.trim(); if (q) { blurSearch(); searchVideos(q); } });
         searchInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); const q = searchInput.value.trim(); if (q) searchVideos(q); }
+            // Let arrow keys bubble to document handler
+            if (e.key.startsWith('Arrow')) return;
+            if (e.key === 'Enter') { e.preventDefault(); const q = searchInput.value.trim(); if (q) { blurSearch(); searchVideos(q); } }
         });
+        searchInput.addEventListener('focus', () => { inputMode = true; });
+        searchInput.addEventListener('blur', () => { inputMode = false; });
         $('btn-back').addEventListener('click', closePlayer);
         $('btn-playpause').addEventListener('click', () => {
             if (player) isPlaying ? player.pauseVideo() : player.playVideo();
