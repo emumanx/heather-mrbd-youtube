@@ -121,7 +121,7 @@
             <h2>▶ Heather YouTube</h2>
             <p>Swipe to navigate · Tap to select</p>
             <p>Search and watch YouTube videos</p>
-            <p class="blink">Press Enter to start</p>
+            <p class="blink">Tap to start</p>
         </div>
 
         <div id="loading">
@@ -306,14 +306,10 @@
 
         // ─── Keyboard ────────────────────────────────────────────────────────
         document.addEventListener('keydown', function(e) {
-            // Overlay: Enter to start
+            // Overlay: any key or tap starts the app
             if (overlay.style.display !== 'none') {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    overlay.style.display = 'none';
-                    loadYouTubeAPI();
-                    focusSearch();
-                }
+                e.preventDefault();
+                startApp();
                 return;
             }
 
@@ -362,6 +358,16 @@
                     break;
             }
         }, { capture: true }); // capture phase so we get keys before the input
+
+        function startApp() {
+            overlay.style.display = 'none';
+            loadYouTubeAPI();
+            focusSearch();
+        }
+
+        // Tap/click anywhere on the overlay to start (for glasses wrist tap)
+        overlay.addEventListener('click', startApp);
+        overlay.addEventListener('touchstart', function(e) { e.preventDefault(); startApp(); });
 
         // ─── Events ──────────────────────────────────────────────────────────
         searchBtn.addEventListener('click', () => { const q = searchInput.value.trim(); if (q) { blurSearch(); searchVideos(q); } });
