@@ -13,7 +13,6 @@
         }
         #app { width: 600px; height: 600px; display: flex; flex-direction: column; }
 
-        /* Header */
         #header {
             display: flex; align-items: center; gap: 8px;
             padding: 10px 12px; background: #111; border-bottom: 1px solid #222;
@@ -31,17 +30,13 @@
             cursor: pointer; min-width: 80px;
         }
 
-        /* Results */
-        #results {
-            flex: 1; overflow-y: auto; padding: 8px;
-        }
+        #results { flex: 1; overflow-y: auto; padding: 8px; }
         #results::-webkit-scrollbar { width: 4px; }
         #results::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
 
         .result-item {
             display: flex; gap: 10px; padding: 12px; border-radius: 8px;
-            border: 2px solid transparent; cursor: pointer; margin-bottom: 6px;
-            min-height: 90px;
+            border: 2px solid transparent; cursor: pointer; margin-bottom: 6px; min-height: 90px;
         }
         .result-item.focused { border-color: #ff4444; background: #1a1a1a; }
         .result-thumb {
@@ -52,10 +47,7 @@
         .result-title { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
         .result-channel { font-size: 11px; color: #888; }
 
-        /* Player */
-        #player-view {
-            display: none; flex-direction: column; width: 100%; height: 100%;
-        }
+        #player-view { display: none; flex-direction: column; width: 100%; height: 100%; }
         #player-container { width: 600px; height: 338px; background: #000; flex-shrink: 0; }
         #player-info { padding: 12px; flex: 1; overflow-y: auto; }
         #player-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
@@ -70,9 +62,7 @@
             min-height: 44px; min-width: 80px;
         }
         .ctrl-btn.primary { background: #ff4444; border-color: #ff4444; }
-        .ctrl-btn.tap-active { background: #ff4444; }
 
-        /* Loading */
         #loading {
             display: none; position: absolute; top: 0; left: 0; width: 600px; height: 600px;
             background: rgba(0,0,0,0.85); z-index: 100;
@@ -86,7 +76,6 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         #loading-text { font-size: 14px; color: #888; }
 
-        /* Overlay */
         #overlay {
             position: absolute; width: 600px; height: 600px; z-index: 50;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -94,13 +83,9 @@
         }
         #overlay h2 { font-size: 28px; color: #ff4444; margin-bottom: 8px; }
         #overlay p { font-size: 14px; color: #888; margin-bottom: 4px; }
-        #overlay .blink {
-            font-size: 16px; color: #34d399; margin-top: 12px;
-            animation: blink 1s infinite;
-        }
+        #overlay .blink { font-size: 16px; color: #34d399; margin-top: 12px; animation: blink 1s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-        /* Empty state */
         #empty-state {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             height: 100%; gap: 8px; color: #555;
@@ -108,28 +93,26 @@
         #empty-state .icon { font-size: 48px; }
         #empty-state p { font-size: 14px; }
 
-        /* Error */
         #error-bar {
             display: none; background: #441111; color: #ff6666;
-            padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #662222;
-            flex-shrink: 0;
+            padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #662222; flex-shrink: 0;
         }
 
-        /* On-screen keyboard */
-        #keyboard {
-            display: none; flex-direction: column; padding: 6px; background: #111;
-            border-top: 2px solid #333; flex-shrink: 0;
+        /* Voice search screen */
+        #voice-search {
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            gap: 20px; padding: 20px; flex: 1;
         }
-        #keyboard.show { display: flex; }
-        .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
-        .kb-key {
-            background: #222; border: 1px solid #333; border-radius: 6px;
-            padding: 12px 8px; color: #fff; font-size: 14px; cursor: pointer;
-            min-width: 44px; min-height: 44px; text-align: center;
+        #voice-search.show { display: flex; }
+        #voice-search .mic-icon { font-size: 56px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        #voice-search .prompt { font-size: 18px; color: #34d399; text-align: center; }
+        #voice-search .hint { font-size: 13px; color: #555; text-align: center; }
+        #voice-search .query-display {
+            font-size: 16px; color: #fff; text-align: center; min-height: 24px;
+            padding: 8px 16px; background: #222; border-radius: 8px; max-width: 500px;
+            word-break: break-word;
         }
-        .kb-key.wide { min-width: 80px; }
-        .kb-key.action { background: #333; }
-        .kb-key:active { background: #ff4444; }
     </style>
 </head>
 <body>
@@ -137,7 +120,7 @@
         <div id="overlay">
             <h2>▶ Heather YouTube</h2>
             <p>Swipe to navigate · Tap to select</p>
-            <p>Search and watch YouTube videos</p>
+            <p>Speak to search · Watch on your glasses</p>
             <p class="blink">Tap to start</p>
         </div>
 
@@ -150,19 +133,25 @@
 
         <div id="header">
             <div class="logo">▶</div>
-            <input id="search-input" type="text" placeholder="Tap search to type..." readonly />
-            <button id="search-btn">Search</button>
+            <input id="search-input" type="text" placeholder="Tap to speak your search..." readonly />
+            <button id="search-btn">🔍</button>
         </div>
 
         <div id="results">
             <div id="empty-state">
                 <div class="icon">🔍</div>
-                <p>Tap Search to begin</p>
+                <p>Tap search to speak</p>
             </div>
         </div>
 
-        <!-- On-screen keyboard for glasses -->
-        <div id="keyboard"></div>
+        <!-- Voice search screen for glasses dictation -->
+        <div id="voice-search">
+            <div class="mic-icon">🎤</div>
+            <div class="prompt">Say what you want to search for...</div>
+            <div class="query-display" id="query-display"></div>
+            <div class="hint">Use your glasses dictation to speak</div>
+            <button class="ctrl-btn primary" id="btn-search-done">🔍 Search</button>
+        </div>
 
         <div id="player-view">
             <div id="player-container"></div>
@@ -178,7 +167,6 @@
     </div>
 
     <script>
-        // ─── YouTube IFrame API ───────────────────────────────────────────────
         let player = null, playerReady = false, isPlaying = false;
 
         function loadYouTubeAPI() {
@@ -197,89 +185,24 @@
         function createPlayer(videoId) {
             if (player) { player.destroy(); player = null; }
             player = new YT.Player('player-container', {
-                height: 338, width: 600,
-                videoId: videoId,
+                height: 338, width: 600, videoId: videoId,
                 playerVars: { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
                 events: {
                     onReady: () => { isPlaying = true; updatePlayBtn(); },
-                    onStateChange: (e) => {
-                        isPlaying = (e.data === YT.PlayerState.PLAYING);
-                        updatePlayBtn();
-                    }
+                    onStateChange: (e) => { isPlaying = (e.data === YT.PlayerState.PLAYING); updatePlayBtn(); }
                 }
             });
         }
 
-        function updatePlayBtn() {
-            $('btn-playpause').textContent = isPlaying ? '⏸ Pause' : '▶ Play';
-        }
+        function updatePlayBtn() { $('btn-playpause').textContent = isPlaying ? '⏸ Pause' : '▶ Play'; }
 
-        // ─── App State ───────────────────────────────────────────────────────
-        const state = { results: [], focusIndex: 0, currentView: 'results', currentVideo: null, kbVisible: false };
-
-        // ─── DOM refs ────────────────────────────────────────────────────────
+        const state = { results: [], focusIndex: 0, currentView: 'results', currentVideo: null, searchMode: false };
         const $ = id => document.getElementById(id);
         const resultsEl = $('results'), playerView = $('player-view');
         const searchInput = $('search-input'), searchBtn = $('search-btn');
         const overlay = $('overlay'), loading = $('loading'), loadingText = $('loading-text');
         const errorBar = $('error-bar'), playerTitle = $('player-title'), playerChannel = $('player-channel');
-        const keyboard = $('keyboard');
-
-        // ─── On-screen keyboard ──────────────────────────────────────────────
-        const KB_ROWS = [
-            ['q','w','e','r','t','y','u','i','o','p'],
-            ['a','s','d','f','g','h','j','k','l'],
-            ['z','x','c','v','b','n','m'],
-            ['SPACE','BACK','CLEAR','SEARCH']
-        ];
-
-        function buildKeyboard() {
-            keyboard.innerHTML = '';
-            KB_ROWS.forEach(row => {
-                const rowEl = document.createElement('div');
-                rowEl.className = 'kb-row';
-                row.forEach(key => {
-                    const btn = document.createElement('button');
-                    btn.className = 'kb-key' + (key.length > 1 ? ' action' : '');
-                    if (key === 'SPACE') { btn.classList.add('wide'); btn.textContent = '␣'; }
-                    else if (key === 'BACK') btn.textContent = '⌫';
-                    else if (key === 'CLEAR') btn.textContent = 'Clear';
-                    else if (key === 'SEARCH') { btn.classList.add('wide'); btn.textContent = '🔍 Go'; }
-                    else btn.textContent = key;
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        handleKeyPress(key);
-                    });
-                    rowEl.appendChild(btn);
-                });
-                keyboard.appendChild(rowEl);
-            });
-        }
-
-        function handleKeyPress(key) {
-            if (key === 'SPACE') {
-                searchInput.value += ' ';
-            } else if (key === 'BACK') {
-                searchInput.value = searchInput.value.slice(0, -1);
-            } else if (key === 'CLEAR') {
-                searchInput.value = '';
-            } else if (key === 'SEARCH') {
-                toggleKeyboard(false);
-                doSearch();
-            } else {
-                searchInput.value += key;
-            }
-        }
-
-        function toggleKeyboard(show) {
-            state.kbVisible = show !== undefined ? show : !state.kbVisible;
-            keyboard.classList.toggle('show', state.kbVisible);
-            if (state.kbVisible) {
-                resultsEl.style.display = 'none';
-            } else {
-                resultsEl.style.display = 'block';
-            }
-        }
+        const voiceSearch = $('voice-search'), queryDisplay = $('query-display');
 
         // ─── Search ──────────────────────────────────────────────────────────
         const INVIDIOUS = 'https://inv.nadeko.net';
@@ -294,9 +217,7 @@
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const data = await resp.json();
                 state.results = data.map(item => ({
-                    id: item.videoId,
-                    title: item.title,
-                    channel: item.author,
+                    id: item.videoId, title: item.title, channel: item.author,
                     thumb: (item.videoThumbnails || []).find(t => t.quality === 'medium')?.url ||
                            (item.videoThumbnails || [])[0]?.url || ''
                 }));
@@ -309,10 +230,9 @@
             }
         }
 
-        // ─── Render ──────────────────────────────────────────────────────────
         function renderResults() {
             if (state.results.length === 0) {
-                resultsEl.innerHTML = `<div id="empty-state"><div class="icon">🔍</div><p>No results found</p></div>`;
+                resultsEl.innerHTML = `<div id="empty-state"><div class="icon">🔍</div><p>No results</p></div>`;
                 return;
             }
             resultsEl.innerHTML = state.results.map((v, i) => `
@@ -336,7 +256,7 @@
             state.currentVideo = video;
             state.currentView = 'player';
             resultsEl.style.display = 'none';
-            keyboard.classList.remove('show');
+            voiceSearch.classList.remove('show');
             playerView.style.display = 'flex';
             $('header').style.display = 'none';
             playerTitle.textContent = video.title;
@@ -353,7 +273,7 @@
             if (player) { player.stopVideo(); player.destroy(); player = null; }
             state.currentView = 'results';
             playerView.style.display = 'none';
-            resultsEl.style.display = state.kbVisible ? 'none' : 'block';
+            resultsEl.style.display = 'block';
             $('header').style.display = 'flex';
         }
 
@@ -363,21 +283,44 @@
         function showError(m) { errorBar.textContent = m; errorBar.style.display = 'block'; }
         function hideError() { errorBar.style.display = 'none'; }
 
+        // ─── Voice Search (glasses dictation) ────────────────────────────────
+        function showVoiceSearch() {
+            state.searchMode = true;
+            resultsEl.style.display = 'none';
+            voiceSearch.classList.add('show');
+            searchInput.value = '';
+            queryDisplay.textContent = '';
+            // Make input writable and focus it so glasses dictation goes into it
+            searchInput.readOnly = false;
+            searchInput.focus();
+        }
+
+        function hideVoiceSearch() {
+            state.searchMode = false;
+            voiceSearch.classList.remove('show');
+            searchInput.readOnly = true;
+            searchInput.blur();
+            resultsEl.style.display = 'block';
+        }
+
+        // Update query display as dictation fills the input
+        searchInput.addEventListener('input', () => {
+            queryDisplay.textContent = searchInput.value;
+        });
+
         function startApp() {
             overlay.style.display = 'none';
             loadYouTubeAPI();
-            buildKeyboard();
-            toggleKeyboard(true); // show keyboard first so Glenn can type a search
+            showVoiceSearch();
         }
 
-        // ─── Keyboard / Glasses Input ────────────────────────────────────────
+        // ─── Glasses Input ───────────────────────────────────────────────────
+        // Glasses send: ArrowUp/Down/Left/Right (thumb swipe), Enter (tap), Escape (back)
         document.addEventListener('keydown', function(e) {
-            // Overlay: any key starts
             if (overlay.style.display !== 'none') {
                 e.preventDefault(); startApp(); return;
             }
 
-            // Player view: Escape = back, Enter/Space = play/pause
             if (state.currentView === 'player') {
                 if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); closePlayer(); }
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -387,34 +330,41 @@
                 return;
             }
 
-            // Results/keyboard view: arrows navigate, Enter selects
-            switch(e.key) {
-                case 'ArrowDown':
+            if (state.searchMode) {
+                // In search mode, dictation fills input. Escape exits.
+                if (e.key === 'Escape' || e.key === 'Backspace') {
                     e.preventDefault();
-                    if (state.kbVisible) { toggleKeyboard(false); }
+                    hideVoiceSearch();
+                }
+                // ArrowDown exits search mode and goes to results
+                if (e.key === 'ArrowDown' && state.results.length > 0) {
+                    e.preventDefault();
+                    hideVoiceSearch();
+                }
+                return;
+            }
+
+            switch(e.key) {
+                case 'ArrowDown': e.preventDefault();
                     if (state.focusIndex < state.results.length - 1) { state.focusIndex++; renderResults(); }
                     break;
-                case 'ArrowUp':
-                    e.preventDefault();
+                case 'ArrowUp': e.preventDefault();
                     if (state.focusIndex > 0) { state.focusIndex--; renderResults(); }
-                    else if (state.results.length > 0) { /* at top, could show kb */ }
                     break;
-                case 'Enter':
-                    e.preventDefault();
+                case 'Enter': e.preventDefault();
                     if (state.results.length > 0) openPlayer(state.results[state.focusIndex]);
                     break;
             }
         });
 
-        // ─── Tap/Click Events ────────────────────────────────────────────────
+        // ─── Tap Events ──────────────────────────────────────────────────────
         overlay.addEventListener('click', startApp);
         overlay.addEventListener('touchstart', function(e) { e.preventDefault(); startApp(); });
 
-        // Tap search input to toggle keyboard
-        searchInput.addEventListener('click', () => toggleKeyboard());
-        searchBtn.addEventListener('click', () => { toggleKeyboard(false); doSearch(); });
+        searchInput.addEventListener('click', showVoiceSearch);
+        searchBtn.addEventListener('click', () => { hideVoiceSearch(); doSearch(); });
+        $('btn-search-done').addEventListener('click', () => { hideVoiceSearch(); doSearch(); });
 
-        // Tap result to open
         resultsEl.addEventListener('click', function(e) {
             const item = e.target.closest('.result-item');
             if (item) {
@@ -425,13 +375,11 @@
             }
         });
 
-        // Player buttons
         $('btn-back').addEventListener('click', closePlayer);
         $('btn-playpause').addEventListener('click', () => {
             if (player) isPlaying ? player.pauseVideo() : player.playVideo();
         });
 
-        // ─── Init ────────────────────────────────────────────────────────────
         loadYouTubeAPI();
     </script>
 </body>
