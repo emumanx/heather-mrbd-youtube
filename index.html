@@ -98,21 +98,6 @@
             padding: 8px 12px; font-size: 12px; border-bottom: 1px solid #662222; flex-shrink: 0;
         }
 
-        /* Voice search screen */
-        #voice-search {
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            gap: 20px; padding: 20px; flex: 1;
-        }
-        #voice-search.show { display: flex; }
-        #voice-search .mic-icon { font-size: 56px; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-        #voice-search .prompt { font-size: 18px; color: #34d399; text-align: center; }
-        #voice-search .hint { font-size: 13px; color: #555; text-align: center; }
-        #voice-search .query-display {
-            font-size: 16px; color: #fff; text-align: center; min-height: 24px;
-            padding: 8px 16px; background: #222; border-radius: 8px; max-width: 500px;
-            word-break: break-word;
-        }
     </style>
 </head>
 <body>
@@ -133,7 +118,7 @@
 
         <div id="header">
             <div class="logo">▶</div>
-            <input id="search-input" type="text" placeholder="Tap to speak your search..." readonly />
+            <input id="search-input" type="text" placeholder="Speak to search..." autofocus />
             <button id="search-btn">🔍</button>
         </div>
 
@@ -144,14 +129,7 @@
             </div>
         </div>
 
-        <!-- Voice search screen for glasses dictation -->
-        <div id="voice-search">
-            <div class="mic-icon">🎤</div>
-            <div class="prompt">Say what you want to search for...</div>
-            <div class="query-display" id="query-display"></div>
-            <div class="hint">Use your glasses dictation to speak</div>
-            <button class="ctrl-btn primary" id="btn-search-done">🔍 Search</button>
-        </div>
+
 
         <div id="player-view">
             <div id="player-container"></div>
@@ -196,13 +174,13 @@
 
         function updatePlayBtn() { $('btn-playpause').textContent = isPlaying ? '⏸ Pause' : '▶ Play'; }
 
-        const state = { results: [], focusIndex: 0, currentView: 'results', currentVideo: null, searchMode: false };
+        const state = { results: [], focusIndex: 0, currentView: 'results', currentVideo: null };
         const $ = id => document.getElementById(id);
         const resultsEl = $('results'), playerView = $('player-view');
         const searchInput = $('search-input'), searchBtn = $('search-btn');
         const overlay = $('overlay'), loading = $('loading'), loadingText = $('loading-text');
         const errorBar = $('error-bar'), playerTitle = $('player-title'), playerChannel = $('player-channel');
-        const voiceSearch = $('voice-search'), queryDisplay = $('query-display');
+
 
         // ─── Search ──────────────────────────────────────────────────────────
         const INVIDIOUS = 'https://inv.nadeko.net';
@@ -256,7 +234,6 @@
             state.currentVideo = video;
             state.currentView = 'player';
             resultsEl.style.display = 'none';
-            voiceSearch.classList.remove('show');
             playerView.style.display = 'flex';
             $('header').style.display = 'none';
             playerTitle.textContent = video.title;
@@ -283,35 +260,10 @@
         function showError(m) { errorBar.textContent = m; errorBar.style.display = 'block'; }
         function hideError() { errorBar.style.display = 'none'; }
 
-        // ─── Voice Search (glasses dictation) ────────────────────────────────
-        function showVoiceSearch() {
-            state.searchMode = true;
-            resultsEl.style.display = 'none';
-            voiceSearch.classList.add('show');
-            searchInput.value = '';
-            queryDisplay.textContent = '';
-            // Make input writable and focus it so glasses dictation goes into it
-            searchInput.readOnly = false;
-            searchInput.focus();
-        }
-
-        function hideVoiceSearch() {
-            state.searchMode = false;
-            voiceSearch.classList.remove('show');
-            searchInput.readOnly = true;
-            searchInput.blur();
-            resultsEl.style.display = 'block';
-        }
-
-        // Update query display as dictation fills the input
-        searchInput.addEventListener('input', () => {
-            queryDisplay.textContent = searchInput.value;
-        });
-
         function startApp() {
             overlay.style.display = 'none';
             loadYouTubeAPI();
-            showVoiceSearch();
+            searchInput.focus();
         }
 
         // ─── Glasses Input ───────────────────────────────────────────────────
@@ -330,29 +282,22 @@
                 return;
             }
 
-            if (state.searchMode) {
-                // In search mode, dictation fills input. Escape exits.
-                if (e.key === 'Escape' || e.key === 'Backspace') {
-                    e.preventDefault();
-                    hideVoiceSearch();
-                }
-                // ArrowDown exits search mode and goes to results
-                if (e.key === 'ArrowDown' && state.results.length > 0) {
-                    e.preventDefault();
-                    hideVoiceSearch();
-                }
-                return;
-            }
-
             switch(e.key) {
                 case 'ArrowDown': e.preventDefault();
+                    searchInput.blur();
                     if (state.focusIndex < state.results.length - 1) { state.focusIndex++; renderResults(); }
                     break;
                 case 'ArrowUp': e.preventDefault();
+                    searchInput.blur();
                     if (state.focusIndex > 0) { state.focusIndex--; renderResults(); }
                     break;
                 case 'Enter': e.preventDefault();
-                    if (state.results.length > 0) openPlayer(state.results[state.focusIndex]);
+                    if (document.activeElement === searchInput) {
+                        doSearch();
+                        searchInput.blur();
+                    } else if (state.results.length > 0) {
+                        openPlayer(state.results[state.focusIndex]);
+                    }
                     break;
             }
         });
@@ -361,9 +306,8 @@
         overlay.addEventListener('click', startApp);
         overlay.addEventListener('touchstart', function(e) { e.preventDefault(); startApp(); });
 
-        searchInput.addEventListener('click', showVoiceSearch);
-        searchBtn.addEventListener('click', () => { hideVoiceSearch(); doSearch(); });
-        $('btn-search-done').addEventListener('click', () => { hideVoiceSearch(); doSearch(); });
+        searchInput.addEventListener('focus', () => { /* glasses dictation fills this */ });
+        searchBtn.addEventListener('click', () => { doSearch(); searchInput.blur(); });
 
         resultsEl.addEventListener('click', function(e) {
             const item = e.target.closest('.result-item');
